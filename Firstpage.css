@@ -1,0 +1,282 @@
+* {
+  box-sizing: border-box;
+}
+
+/* ---------- Colors (change these to restyle the whole page) ---------- */
+:root {
+  --bg-top: #0F64CD;
+  --bg-bottom: #12357a;
+  --line: #ffffff;
+  --card: #ffffff;
+  --text: #1c2333;
+  --accent: #CD2E3A;
+  --accent-dark:black;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: Helvetica, Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+/* ---------- Header ---------- */
+.page-header {
+  text-align: center;
+  padding: 60px 16px 40px;
+  color: white;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: clamp(2.2rem, 6vw, 3.6rem);
+  letter-spacing: 1px;
+}
+
+.subtitle {
+  margin-top: 10px;
+  opacity: 0.8;
+}
+
+/* ---------- The timeline (vertical line runs top to bottom) ---------- */
+.timeline {
+  position: relative;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 0 40px;
+}
+
+.timeline::after {
+  content: '';
+  position: absolute;
+  width: 6px;
+  background-color: var(--line);
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  margin-left: -3px;
+  border-radius: 3px;
+  /* The line "draws" itself downward when the page loads */
+  transform-origin: top;
+  animation: drawLine 1.6s ease-out forwards;
+}
+
+@keyframes drawLine {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+
+/* ---------- Each event ---------- */
+.container {
+  padding: 10px 40px;
+  position: relative;
+  width: 50%;
+  /* Hidden until scrolled into view (see Firstpage.js) */
+  opacity: 0;
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.left  { left: 0;   transform: translateX(-60px); }
+.right { left: 50%; transform: translateX(60px); }
+
+/* Added by JavaScript when the event scrolls onto the screen */
+.container.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* The circle on the line */
+.container::after {
+  content: '';
+  position: absolute;
+  width: 25px;
+  height: 25px;
+  right: -12.5px;
+  top: 24px;
+  background-color: white;
+  border: 4px solid var(--accent);
+  border-radius: 50%;
+  z-index: 2;
+  transition: transform 0.3s ease, background-color 0.3s ease;
+}
+
+.right::after {
+  left: -12.5px;
+}
+
+/* Little arrow pointing from the card to the line */
+.container::before {
+  content: '';
+  position: absolute;
+  top: 27px;
+  width: 0;
+  height: 0;
+  z-index: 1;
+  border: 10px solid transparent;
+}
+
+.left::before {
+  right: 30px;
+  border-right-width: 0;
+  border-left-color: var(--card);
+}
+
+.right::before {
+  left: 30px;
+  border-left-width: 0;
+  border-right-color: var(--card);
+}
+
+/* ---------- The card ---------- */
+.content {
+  position: relative;
+  padding: 20px 28px;
+  background-color: var(--card);
+  border-radius: 10px;
+  cursor: pointer;
+  outline: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.date {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent-dark);
+}
+
+.content h2 {
+  margin: 6px 0 0;
+  font-size: 1.35rem;
+}
+
+/* The description is collapsed until hover */
+.description {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: max-height 0.5s ease, opacity 0.4s ease, transform 0.4s ease;
+}
+
+.description p {
+  margin: 12px 0 0;
+  line-height: 1.5;
+  border-top: 2px solid var(--accent);
+  padding-top: 12px;
+}
+
+/* ---------- HOVER: zoom in + reveal description ---------- */
+.container:hover,
+.container.active,
+.container:focus-within {
+  z-index: 10;
+}
+
+.container:hover .content,
+.container.active .content,
+.content:focus {
+  transform: scale(1.08);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+}
+
+.container:hover .description,
+.container.active .description,
+.content:focus .description {
+  max-height: 300px;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Dot grows and pulses on hover */
+.container:hover::after,
+.container.active::after,
+.container:focus-within::after {
+  transform: scale(1.35);
+  background-color: var(--accent);
+  animation: pulse 1.2s ease-out infinite;
+}
+
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 159, 85, 0.7); }
+  100% { box-shadow: 0 0 0 16px rgba(255, 159, 85, 0); }
+}
+
+/* ---------- Footer ---------- */
+.page-footer {
+  text-align: center;
+  padding: 20px 16px 60px;
+}
+
+.back-button {
+  display: inline-block;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: white;
+  color: var(--bg-top);
+  font-weight: bold;
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+
+.back-button:hover {
+  transform: scale(1.08);
+}
+
+/* ---------- Phones: put the line on the left ---------- */
+@media screen and (max-width: 700px) {
+  .timeline::after {
+    left: 31px;
+  }
+
+  .container {
+    width: 100%;
+    padding-left: 70px;
+    padding-right: 16px;
+  }
+
+  .left, .right {
+    left: 0;
+    transform: translateX(40px);
+  }
+
+  .container.visible {
+    transform: translateX(0);
+  }
+
+  .left::after, .right::after {
+    left: 18.5px;
+    right: auto;
+  }
+
+  .left::before, .right::before {
+    left: 60px;
+    right: auto;
+    border-left-width: 0;
+    border-right-width: 10px;
+    border-left-color: transparent;
+    border-right-color: var(--card);
+  }
+
+  /* Smaller zoom so cards don't go off-screen */
+  .container:hover .content,
+  .container.active .content,
+  .content:focus {
+    transform: scale(1.03);
+  }
+}
+
+/* Respect users who turn off animations */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .container { opacity: 1; transform: none; }
+}
